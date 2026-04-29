@@ -1,0 +1,16 @@
+{
+  "name": "mesh-kyc-system",
+  "version": "1.0.0",
+  "description": "Event-driven KYC notification system that syncs verification status across a simulated bank mesh network using Pub/Sub + signed webhook fan-out.",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "peers": "node src/peers/PeerBankServer.js",
+    "keys": "node src/utils/keys.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.8",
+    "express": "^4.19.2"
+  }
+}
