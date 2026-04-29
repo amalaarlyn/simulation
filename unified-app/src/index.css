@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif; }
+
+/* Hacker terminal scanlines (Broken Identity sim) */
+@keyframes scanlines { 0%{background-position:0 0} 100%{background-position:0 100%} }
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0,255,156,0.04) 0 1px, transparent 1px 3px);
+  animation: scanlines 6s linear infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.cursor-blink::after { content:'▍'; margin-left:2px; animation: blink 1s step-end infinite; }
+
+/* HUD grid + scan line (Deepfake KYC) */
+@keyframes hudGrid { from{background-position:0 0} to{background-position:0 32px} }
+.hud-grid {
+  background-image:
+    linear-gradient(to right, rgba(34,211,238,0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34,211,238,0.07) 1px, transparent 1px);
+  background-size: 32px 32px; animation: hudGrid 8s linear infinite;
+}
+@keyframes scanLine { 0%{top:0%;opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{top:100%;opacity:0} }
+.scan-line {
+  position:absolute; left:0; right:0; height:2px;
+  background: linear-gradient(to right, transparent, #22d3ee, transparent);
+  filter: drop-shadow(0 0 6px #22d3ee);
+  animation: scanLine 2.4s linear infinite;
+}
+@keyframes deepfakeArtifact { 0%,100%{opacity:0} 50%{opacity:.25} }
+.df-artifact {
+  background: repeating-linear-gradient(45deg,
+    rgba(255,255,255,0.05) 0 2px, transparent 2px 6px);
+  animation: deepfakeArtifact 1.4s ease-in-out infinite;
+}
