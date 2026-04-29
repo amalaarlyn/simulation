@@ -1,0 +1,10 @@
+{
+  "name": "credential-wallet",
+  "version": "1.0.0",
+  "description": "Issue a one-time, strong, digitally-signed KYC credential after DigiLocker verification, store it in a passkey-protected wallet, and present per-session zero-KYC proofs to relying parties.",
+  "main": "src/demo/run.js",
+  "scripts": {
+    "demo": "node src/demo/run.js"
+  },
+  "dependencies": {}
+}
