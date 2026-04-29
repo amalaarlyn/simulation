@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DigiLocker Integration — Simulation</title>
+<style>
+  :root {
+    --primary: #1f6feb;
+    --primary-dark: #155bb5;
+    --success: #16a34a;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 12px;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1f6feb, #0b3d91);
+    color: #fff;
+    padding: 24px 32px;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    color: var(--primary);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .status-pill {
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #f87171;
+  }
+  .dot.connected { background: #4ade80; }
+
+  main {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 16px;
+    display: grid;
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+  }
+
+  .card h2 {
+    margin-top: 0;
+    font-size: 18px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  button {
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+  }
+
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+  }
+  .btn-success:hover { background: #128341; }
+  .btn-success:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+  .btn-ghost:hover { background: #eaf2ff; }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15);
+  }
+
+  input.autofilled {
+    background: #eaf7ee;
+    border-color: #16a34a;
+  }
+
+  /* Document Cards */
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  .doc-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #fff;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .doc-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+  }
+
+  .doc-preview {
+    padding: 18px;
+    color: #fff;
+    position: relative;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .doc-preview.aadhaar {
+    background: linear-gradient(135deg, #ff8c42, #d65a00);
+  }
+
+  .doc-preview.pan {
+    background: linear-gradient(135deg, #2563eb, #0b3d91);
+  }
+
+  .doc-preview .gov-strip {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .doc-preview .holder {
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: auto;
+  }
+
+  .doc-preview .number {
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-top: 6px;
+  }
+
+  .doc-meta {
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fafbfd;
+    border-top: 1px solid var(--border);
+  }
+
+  .doc-meta .name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .doc-meta .size {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .download-btn {
+    background: transparent;
+    color: var(--primary);
+    padding: 6px 10px;
+    font-size: 12px;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+  }
+
+  .download-btn:hover { background: #eaf2ff; }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  .empty span {
+    font-size: 38px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: var(--radius);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    overflow: hidden;
+    animation: pop 0.2s ease-out;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-header {
+    background: linear-gradient(135deg, #1f6feb, #0b3d91);
+    color: #fff;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .modal-body {
+    padding: 22px;
+  }
+
+  .modal-body p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 0;
+  }
+
+  .modal-footer {
+    padding: 14px 22px 22px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .otp-info {
+    background: #fff8e1;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1f2937;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+    z-index: 2000;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .spinner {
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    width: 14px;
+    height: 14px;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="logo">DL</span> DigiLocker Integration — Simulation</h1>
+  <span class="status-pill" id="statusPill">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">Not Linked</span>
+  </span>
+</header>
+
+<main>
+  <!-- Linking Section -->
+  <section class="card">
+    <h2>Step 1 — Link your DigiLocker account</h2>
+    <p style="color: var(--muted); margin-top: -8px;">
+      Connect your DigiLocker account to securely fetch government-issued documents for KYC verification.
+    </p>
+    <div class="row">
+      <button id="linkBtn" class="btn-primary">Link DigiLocker</button>
+      <button id="unlinkBtn" class="btn-ghost" style="display:none;">Unlink Account</button>
+    </div>
+  </section>
+
+  <!-- KYC Form Section -->
+  <section class="card">
+    <h2>Step 2 — KYC Details</h2>
+    <div class="row" style="margin-bottom: 16px;">
+      <button id="autofillBtn" class="btn-success" disabled>Autofill KYC from DigiLocker</button>
+      <button id="clearBtn" class="btn-ghost">Clear Form</button>
+    </div>
+    <form id="kycForm" class="form-grid" autocomplete="off">
+      <div>
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" placeholder="As per Aadhaar" />
+      </div>
+      <div>
+        <label for="dob">Date of Birth</label>
+        <input type="text" id="dob" placeholder="DD/MM/YYYY" />
+      </div>
+      <div>
+        <label for="gender">Gender</label>
+        <input type="text" id="gender" placeholder="Male / Female / Other" />
+      </div>
+      <div>
+        <label for="aadhaar">Aadhaar Number</label>
+        <input type="text" id="aadhaar" placeholder="XXXX XXXX XXXX" />
+      </div>
+      <div>
+        <label for="pan">PAN Number</label>
+        <input type="text" id="pan" placeholder="ABCDE1234F" />
+      </div>
+      <div>
+        <label for="address">Address</label>
+        <input type="text" id="address" placeholder="Residential address" />
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" placeholder="+91-XXXXXXXXXX" />
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input type="text" id="email" placeholder="user@example.com" />
+      </div>
+    </form>
+  </section>
+
+  <!-- Documents Section -->
+  <section class="card">
+    <h2>Step 3 — Fetch Documents</h2>
+    <div class="row" style="margin-bottom: 16px;">
+      <button id="fetchDocsBtn" class="btn-primary" disabled>Fetch Documents</button>
+    </div>
+    <div id="docsContainer">
+      <div class="empty">
+        <span>📂</span>
+        Link your DigiLocker account to fetch documents.
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="logo" style="background:#fff;color:var(--primary);">DL</span>
+      <h3>Sign in to DigiLocker</h3>
+    </div>
+    <div class="modal-body">
+      <p>This is a simulated login screen. Enter any 12-digit Aadhaar number and a 6-digit OTP to continue.</p>
+      <div style="margin-bottom:14px;">
+        <label for="loginAadhaar">Aadhaar / Mobile Number</label>
+        <input type="text" id="loginAadhaar" maxlength="12" value="123412341234" />
+      </div>
+      <div style="margin-bottom:8px;">
+        <label for="loginOtp">OTP</label>
+        <input type="text" id="loginOtp" maxlength="6" placeholder="6-digit OTP" />
+      </div>
+      <div class="otp-info">Demo OTP: <strong>123456</strong></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="cancelLogin">Cancel</button>
+      <button class="btn-primary" id="confirmLogin">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">Hello</div>
+
+<script>
+  // ---------- Mock Data ----------
+  const MOCK_USER = {
+    fullName: 'Aarav Sharma',
+    dob: '14/08/1992',
+    gender: 'Male',
+    aadhaar: '1234 5678 9012',
+    pan: 'ABCDE1234F',
+    address: '221B, MG Road, Bengaluru, Karnataka — 560001',
+    phone: '+91-9876543210',
+    email: 'aarav.sharma@example.com'
+  };
+
+  const MOCK_DOCS = [
+    {
+      type: 'aadhaar',
+      name: 'Aadhaar Card.pdf',
+      size: '512 KB',
+      issuer: 'UIDAI',
+      number: 'XXXX XXXX 9012',
+      holder: 'Aarav Sharma'
+    },
+    {
+      type: 'pan',
+      name: 'PAN Card.pdf',
+      size: '198 KB',
+      issuer: 'Income Tax Department',
+      number: 'ABCDE1234F',
+      holder: 'Aarav Sharma'
+    }
+  ];
+
+  // ---------- State ----------
+  const state = { linked: false };
+
+  // ---------- DOM ----------
+  const linkBtn       = document.getElementById('linkBtn');
+  const unlinkBtn     = document.getElementById('unlinkBtn');
+  const autofillBtn   = document.getElementById('autofillBtn');
+  const clearBtn      = document.getElementById('clearBtn');
+  const fetchDocsBtn  = document.getElementById('fetchDocsBtn');
+  const loginModal    = document.getElementById('loginModal');
+  const cancelLogin   = document.getElementById('cancelLogin');
+  const confirmLogin  = document.getElementById('confirmLogin');
+  const loginOtp      = document.getElementById('loginOtp');
+  const docsContainer = document.getElementById('docsContainer');
+  const statusDot     = document.getElementById('statusDot');
+  const statusText    = document.getElementById('statusText');
+  const toast         = document.getElementById('toast');
+
+  const formFields = ['fullName','dob','gender','aadhaar','pan','address','phone','email'];
+
+  // ---------- Helpers ----------
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  function setLinked(linked) {
+    state.linked = linked;
+    if (linked) {
+      statusDot.classList.add('connected');
+      statusText.textContent = 'Linked';
+      linkBtn.style.display = 'none';
+      unlinkBtn.style.display = 'inline-block';
+      autofillBtn.disabled = false;
+      fetchDocsBtn.disabled = false;
+    } else {
+      statusDot.classList.remove('connected');
+      statusText.textContent = 'Not Linked';
+      linkBtn.style.display = 'inline-block';
+      unlinkBtn.style.display = 'none';
+      autofillBtn.disabled = true;
+      fetchDocsBtn.disabled = true;
+      docsContainer.innerHTML = `
+        <div class="empty">
+          <span>📂</span>
+          Link your DigiLocker account to fetch documents.
+        </div>`;
+      clearForm();
+    }
+  }
+
+  function clearForm() {
+    formFields.forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('autofilled');
+    });
+  }
+
+  function autofillForm() {
+    formFields.forEach((id, idx) => {
+      const el = document.getElementById(id);
+      setTimeout(() => {
+        el.value = MOCK_USER[id];
+        el.classList.add('autofilled');
+      }, idx * 80);
+    });
+    setTimeout(() => showToast('KYC details autofilled from DigiLocker.'), formFields.length * 80 + 100);
+  }
+
+  function renderDocs() {
+    docsContainer.innerHTML = `
+      <div class="doc-grid">
+        ${MOCK_DOCS.map(doc => `
+          <div class="doc-card">
+            <div class="doc-preview ${doc.type}">
+              <div class="gov-strip">Government of India · ${doc.issuer}</div>
+              <div>
+                <div class="number">${doc.number}</div>
+                <div class="holder">${doc.holder}</div>
+              </div>
+            </div>
+            <div class="doc-meta">
+              <div>
+                <div class="name">${doc.name}</div>
+                <div class="size">${doc.size}</div>
+              </div>
+              <button class="download-btn" data-name="${doc.name}">Download</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    docsContainer.querySelectorAll('.download-btn').forEach(btn => {
+      btn.addEventListener('click', () => showToast(`Downloading ${btn.dataset.name} (simulated).`));
+    });
+  }
+
+  // ---------- Events ----------
+  linkBtn.addEventListener('click', () => {
+    loginModal.classList.add('active');
+    loginOtp.value = '';
+    loginOtp.focus();
+  });
+
+  cancelLogin.addEventListener('click', () => {
+    loginModal.classList.remove('active');
+  });
+
+  loginModal.addEventListener('click', e => {
+    if (e.target === loginModal) loginModal.classList.remove('active');
+  });
+
+  confirmLogin.addEventListener('click', () => {
+    const otp = loginOtp.value.trim();
+    if (otp !== '123456') {
+      showToast('Invalid OTP. Hint: 123456');
+      return;
+    }
+    confirmLogin.disabled = true;
+    confirmLogin.innerHTML = '<span class="spinner"></span> Verifying…';
+    setTimeout(() => {
+      confirmLogin.disabled = false;
+      confirmLogin.textContent = 'Sign In';
+      loginModal.classList.remove('active');
+      setLinked(true);
+      showToast('DigiLocker linked successfully.');
+    }, 1100);
+  });
+
+  unlinkBtn.addEventListener('click', () => {
+    setLinked(false);
+    showToast('DigiLocker account unlinked.');
+  });
+
+  autofillBtn.addEventListener('click', () => {
+    if (!state.linked) return;
+    autofillForm();
+  });
+
+  clearBtn.addEventListener('click', clearForm);
+
+  fetchDocsBtn.addEventListener('click', () => {
+    if (!state.linked) return;
+    docsContainer.innerHTML = `
+      <div class="empty">
+        <span class="spinner" style="border-top-color: var(--primary); border-color: rgba(31,111,235,0.25); width:28px; height:28px;"></span>
+        <div style="margin-top:10px;">Fetching documents from DigiLocker…</div>
+      </div>`;
+    setTimeout(() => {
+      renderDocs();
+      showToast('Documents fetched successfully.');
+    }, 1000);
+  });
+</script>
+</body>
+</html>
