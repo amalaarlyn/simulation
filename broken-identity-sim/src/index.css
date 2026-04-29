@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+@keyframes scanlines {
+  0%   { background-position: 0 0; }
+  100% { background-position: 0 100%; }
+}
+
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 156, 0.04) 0px,
+    rgba(0, 255, 156, 0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  animation: scanlines 6s linear infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+.cursor-blink::after {
+  content: '▍';
+  margin-left: 2px;
+  animation: blink 1s step-end infinite;
+}
